@@ -1,6 +1,15 @@
 /* eslint-disable @next/next/no-img-element */
 import React, { useEffect, useMemo, useState } from "react"
 import {
+    canRenderInBrowser,
+    renderInBrowser,
+    getBrowserQuota,
+    getVisitorToken,
+    onBrowserQuota,
+    setVisitorToken,
+    type BrowserQuota,
+} from "../../helpers/github-browser"
+import {
     WidgetDefinition,
     ParamSpec,
     ParamValues,
@@ -31,10 +40,24 @@ export const WidgetPreview = ({ widget, repo, values = {}, className = "" }: Pre
 
     useEffect(() => {
         setStatus("loading")
-        if (repo) {
-            setSrc(widgetUrl(widget, repo, values))
-        } else {
+        if (!repo) {
             setSrc(demoDataUri(widget, values))
+            return
+        }
+        // Like the original Star History site: load data in the visitor's browser
+        // (their own GitHub rate limit) and fall back to the server when it can't.
+        let cancelled = false
+        const server = () => !cancelled && setSrc(widgetUrl(widget, repo, values))
+        if (!canRenderInBrowser(widget)) {
+            server()
+        } else {
+            setSrc("")
+            renderInBrowser(widget, repo, values)
+                .then((uri) => !cancelled && setSrc(uri))
+                .catch(server)
+        }
+        return () => {
+            cancelled = true
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [widget.id, repo, key])
@@ -267,6 +290,100 @@ export const SnippetPanel = ({ widget, repo, values }: { widget: WidgetDefinitio
             </div>
             <p className="text-xs rs-muted mt-3">{help[tab]}</p>
             <pre className="rs-code mt-2">{snippets[tab]}</pre>
+        </div>
+    )
+}
+
+/**
+ * Where live previews get their data from, plus the optional visitor token.
+ * Previews load in the visitor's browser (their own GitHub rate limit), like the
+ * original Star History site; the server only steps in when the browser can't.
+ */
+export const BrowserTokenNotice = () => {
+    const [quota, setQuota] = useState<BrowserQuota>({ limited: false, rejected: false })
+    const [hasToken, setHasToken] = useState(false)
+    const [open, setOpen] = useState(false)
+    const [draft, setDraft] = useState("")
+
+    useEffect(() => {
+        setHasToken(Boolean(getVisitorToken()))
+        setQuota(getBrowserQuota())
+        return onBrowserQuota((q) => {
+            setQuota(q)
+            setHasToken(Boolean(getVisitorToken()))
+        })
+    }, [])
+
+    const save = (token: string) => {
+        setVisitorToken(token)
+        setHasToken(Boolean(token.trim()))
+        setDraft("")
+        setOpen(false)
+        // Re-render previews with the new source.
+        window.location.reload()
+    }
+
+    let message: React.ReactNode
+    if (quota.rejected) message = <>GitHub rejected your token. Previews come from our server until you replace it.</>
+    else if (hasToken) message = <>Previews load straight from GitHub with your token{quota.remaining !== undefined && <> ({quota.remaining.toLocaleString("en-US")} requests left this hour)</>}.</>
+    else if (quota.limited) message = <>Your browser used up GitHub&apos;s 60 requests per hour, so previews now come from our server. Add your own token to keep loading them yourself.</>
+    else
+        message = (
+            <>
+                Previews load straight from GitHub in your browser
+                {quota.remaining !== undefined && <> ({quota.remaining} of {quota.limit ?? 60} requests left this hour)</>}. Issue, language, release, commit and
+                health widgets need a token for that, so they come from our server for now.
+            </>
+        )
+
+    return (
+        <div className="mt-3 text-sm font-xkcd rs-muted">
+            <p>
+                {message}{" "}
+                <button type="button" className="text-accent underline" onClick={() => setOpen(!open)}>
+                    {hasToken ? "Change token" : "Use your own GitHub token"}
+                </button>
+            </p>
+            {open && (
+                <div className="rs-card p-4 mt-3 text-ink">
+                    <p>
+                        A{" "}
+                        <a className="text-accent underline" href="https://github.com/settings/tokens/new?description=RepoSuite" target="_blank" rel="noreferrer">
+                            personal access token
+                        </a>{" "}
+                        without any scopes is enough. It is stored only in this browser (local storage), is sent only to api.github.com and is shared with the Star
+                        Explorer.
+                    </p>
+                    <form
+                        className="flex flex-col sm:flex-row gap-3 mt-3"
+                        onSubmit={(e) => {
+                            e.preventDefault()
+                            save(draft)
+                        }}
+                    >
+                        <label className="rs-card flex items-center grow px-2">
+                            <input
+                                className="sketch-input"
+                                type="password"
+                                autoComplete="off"
+                                placeholder="ghp_…"
+                                value={draft}
+                                onChange={(e) => setDraft(e.target.value)}
+                                aria-label="GitHub personal access token"
+                                spellCheck={false}
+                            />
+                        </label>
+                        <button type="submit" className="sketch-btn-primary" disabled={!draft.trim()}>
+                            Save
+                        </button>
+                        {hasToken && (
+                            <button type="button" className="sketch-btn" onClick={() => save("")}>
+                                Remove
+                            </button>
+                        )}
+                    </form>
+                </div>
+            )}
         </div>
     )
 }

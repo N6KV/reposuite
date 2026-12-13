@@ -12,21 +12,12 @@
 import LRUCache from "lru-cache"
 import logger from "../logger.js"
 import { getTokens } from "./tokens.js"
+import { GitHubError, createGitHubHttp, isRateLimited, lastPage, type Bucket } from "../../shared/widgets/github/http.js"
 
-const API = "https://api.github.com"
+export { GitHubError, lastPage }
+
 const TIMEOUT_MS = 15_000
 
-export class GitHubError extends Error {
-    constructor(
-        message: string,
-        public status: number,
-        public kind: "not_found" | "rate_limited" | "no_token" | "pending" | "upstream" = "upstream"
-    ) {
-        super(message)
-    }
-}
-
-type Bucket = "core" | "graphql"
 
 interface TokenState {
     remaining: Record<Bucket, number>
@@ -102,49 +93,14 @@ const responseCache = new LRUCache<string, Entry>({
     ttl: 7 * 24 * 3600 * 1000, // keep stale copies for a week; freshness is checked separately
 })
 
-const inflight = new Map<string, Promise<unknown>>()
-
 export const cacheStats = () => ({ entries: responseCache.size, bytes: responseCache.calculatedSize })
-
-/**
- * Cached fetch wrapper: returns a fresh value when younger than `ttlMs`,
- * otherwise refetches, falling back to the stale value if GitHub fails.
- */
-export const cached = async <T>(key: string, ttlMs: number, fetcher: () => Promise<T>): Promise<T> => {
-    const hit = responseCache.get(key)
-    if (hit && Date.now() - hit.fetchedAt < ttlMs) return hit.value as T
-    const pending = inflight.get(key)
-    if (pending) return pending as Promise<T>
-    const p = (async () => {
-        try {
-            const value = await fetcher()
-            responseCache.set(key, { value, fetchedAt: Date.now() })
-            return value
-        } catch (err) {
-            if (hit && !(err instanceof GitHubError && err.kind === "not_found")) {
-                logger.warn(`serving stale ${key}: ${(err as Error).message}`)
-                return hit.value as T
-            }
-            throw err
-        } finally {
-            inflight.delete(key)
-        }
-    })()
-    inflight.set(key, p)
-    return p
-}
 
 // ---------------------------------------------------------------------------
 // REST + GraphQL
 // ---------------------------------------------------------------------------
 
-export interface RestResponse<T> {
-    data: T
-    status: number
-    headers: Headers
-}
-
-const request = async (bucket: Bucket, url: string, init: RequestInit): Promise<{ res: Response; token: string | null }> => {
+/** Sends a request with the next token that has budget left, failing over on rate limits. */
+const send = async (bucket: Bucket, url: string, init: RequestInit): Promise<Response> => {
     const tried = new Set<string>()
     for (let attempt = 0; attempt < 6; attempt++) {
         const token = pickToken(bucket, tried)
@@ -161,65 +117,16 @@ const request = async (bucket: Bucket, url: string, init: RequestInit): Promise<
         if (token) headers.Authorization = `Bearer ${token}`
         const res = await fetch(url, { ...init, headers, signal: AbortSignal.timeout(TIMEOUT_MS) })
         updateBudget(token, bucket, res)
-        const limited =
-            res.status === 429 || (res.status === 403 && (res.headers.get("x-ratelimit-remaining") === "0" || res.headers.has("retry-after")))
-        if (limited) {
+        if (isRateLimited(res)) {
             if (!token) throw new GitHubError("GitHub API rate limit exceeded (no token configured)", 503, "rate_limited")
             exhaust(token, bucket, res)
             tried.add(token)
             continue
         }
-        return { res, token }
+        return res
     }
     throw new GitHubError("GitHub API rate limit exceeded", 503, "rate_limited")
 }
 
-export const rest = async <T = any>(path: string, opts: { accept?: string } = {}): Promise<RestResponse<T>> => {
-    const url = path.startsWith("http") ? path : `${API}${path}`
-    const { res } = await request("core", url, { headers: opts.accept ? { Accept: opts.accept } : {} })
-    if (res.status === 404) throw new GitHubError("Repository not found", 404, "not_found")
-    if (res.status === 202) return { data: null as T, status: 202, headers: res.headers }
-    if (res.status === 204) return { data: [] as unknown as T, status: 204, headers: res.headers }
-    if (!res.ok) {
-        const body = await res.text().catch(() => "")
-        throw new GitHubError(`GitHub API ${res.status}: ${body.slice(0, 160)}`, res.status >= 500 ? 502 : res.status)
-    }
-    return { data: (await res.json()) as T, status: res.status, headers: res.headers }
-}
-
-/** Statistics endpoints answer 202 while computing: poll a few times. */
-export const restStats = async <T = any>(path: string, attempts = 5): Promise<T> => {
-    for (let i = 0; i < attempts; i++) {
-        const r = await rest<T>(path)
-        if (r.status !== 202) return r.data
-        await new Promise((resolve) => setTimeout(resolve, 1200 + i * 800))
-    }
-    throw new GitHubError("GitHub is still computing statistics for this repository — try again in a minute", 503, "pending")
-}
-
-export const graphql = async <T = any>(query: string, variables: Record<string, unknown>): Promise<T> => {
-    const { res } = await request("graphql", `${API}/graphql`, {
-        method: "POST",
-        body: JSON.stringify({ query, variables }),
-        headers: { "Content-Type": "application/json" },
-    })
-    if (!res.ok) {
-        const body = await res.text().catch(() => "")
-        throw new GitHubError(`GitHub GraphQL ${res.status}: ${body.slice(0, 160)}`, res.status === 401 ? 401 : 502)
-    }
-    const json = (await res.json()) as { data?: T; errors?: { type?: string; message: string }[] }
-    if (json.errors?.length) {
-        if (json.errors.some((e) => e.type === "NOT_FOUND")) throw new GitHubError("Repository not found", 404, "not_found")
-        if (json.errors.some((e) => e.type === "RATE_LIMITED")) throw new GitHubError("GitHub API rate limit exceeded", 503, "rate_limited")
-        if (!json.data) throw new GitHubError(json.errors[0].message, 502)
-        logger.warn(`graphql partial errors: ${json.errors.map((e) => e.message).join("; ")}`)
-    }
-    return json.data as T
-}
-
-/** Last page number from a Link header (1 when there is no pagination). */
-export const lastPage = (headers: Headers): number => {
-    const link = headers.get("link") ?? ""
-    const m = /[?&]page=(\d+)[^>]*>;\s*rel="last"/.exec(link)
-    return m ? Number(m[1]) : 1
-}
+export const http = createGitHubHttp(send, responseCache, (msg) => logger.warn(msg))
+export const { cached, rest, restStats, graphql } = http

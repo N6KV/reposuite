@@ -10,5 +10,5 @@ Next.js 14 (Pages Router, `output: "export"`) website for RepoSuite.
 
 ## Notes
 - Widget metadata, params and demo renders come from `@shared/widgets` (see root CLAUDE.md). Do not duplicate widget lists here.
-- Previews without a repo are rendered client-side from demo data (`demoDataUri`); with a repo they load `/api/...` from `apiBase()`.
+- Previews without a repo are rendered client-side from demo data (`demoDataUri`). With a repo they load like the original Star History site: data comes from GitHub in the visitor's browser (`helpers/github-browser.ts`, shared loaders from `@shared/widgets/github`) and is rendered locally; GraphQL widgets without a visitor token, a used-up browser limit (60/h) or any error fall back to `/api/...` from `apiBase()`. The visitor token lives in localStorage (`accessTokenCache`, shared with `/explore`).
 - Styling: CSS-variable colours (`paper`, `ink`, `muted`, `line`, `accent`) + sketch utilities in `global.css`. Global SVG filters are injected by `SketchDefs` in `components/site/Layout.tsx`.

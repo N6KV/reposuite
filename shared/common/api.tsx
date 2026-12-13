@@ -2,7 +2,7 @@ import axios from "axios"
 import utils from "./utils"
 
 const REQUEST_TIMEOUT_MS = 15000  // 15s timeout for GitHub API calls
-const HISTORY_MAX_PAGES = 40  // 30 weeks per page → ~23 years, i.e. every repo since GitHub launched
+const HISTORY_MAX_PAGES = 100  // GitHub's own limit: 30 weeks per page → ~57 years
 const WEEK_MS = 7 * 24 * 3600 * 1000
 
 // Only send Authorization when a token exists: an empty header makes GitHub answer 401.

@@ -41,7 +41,8 @@ The following files are auto-generated and gitignored. Never `git add -f` them:
 | `shared/common/`, `shared/packages/` | Original Star History code: GitHub star history client (`api.tsx`, weekly `/stargazers/history`), D3 XY chart used by `/explore` and legacy `/svg` |
 | `backend/widgets.ts` | `/api/widgets`, `/api/demo/:widget.svg`, `/api/:widget/:owner/:repo.(svg|json)`, SVG cache, error cards |
 | `backend/github/client.ts` | REST/GraphQL client: token rotation, rate-limit tracking, response cache with stale-on-error, in-flight dedupe, 202 polling |
-| `backend/github/loaders.ts` | Per-widget data loaders (`LOADERS`) |
+| `shared/widgets/github/` | `http.ts` (transport-agnostic cache, REST/GraphQL, errors) and `loaders.ts` (`createLoaders`: per-widget data loaders), used by the server and by the website in the visitor's browser |
+| `backend/github/loaders.ts` | Server wiring of the shared loaders (`LOADERS`) |
 | `backend/static.ts` | Serves `frontend/out` so one process hosts API + website |
 | `frontend/pages/` | `/` landing, `/widgets` gallery, `/widgets/[id]` configurator, `/docs`, `/explore` (original Star History chart), 404 |
 | `frontend/components/site/` | `Layout.tsx` (header/footer/SketchDefs), `Widgets.tsx` (preview, repo form, param controls, snippets) |

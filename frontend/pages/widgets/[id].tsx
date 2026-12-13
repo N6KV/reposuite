@@ -3,7 +3,7 @@ import { useRouter } from "next/router"
 import type { GetStaticPaths, GetStaticProps, NextPage } from "next"
 import { useEffect, useMemo, useState } from "react"
 import { SiteLayout } from "../../components/site/Layout"
-import { WidgetPreview, RepoForm, ParamControl, SnippetPanel } from "../../components/site/Widgets"
+import { WidgetPreview, RepoForm, BrowserTokenNotice, ParamControl, SnippetPanel } from "../../components/site/Widgets"
 import { WIDGETS, getWidget, allParams, normalizeRepo, cleanParams, ParamValues } from "../../helpers/reposuite"
 import { COMMON_PARAMS } from "@shared/widgets/params"
 
@@ -93,6 +93,7 @@ const Configurator: NextPage<Props> = ({ id }) => {
                     <div>
                         <h2 className="font-xkcd text-xl mb-2">Repository</h2>
                         <RepoForm initial={repo ?? ""} buttonLabel="Go" showExamples={false} onSubmit={setRepo} />
+                        {repo && <BrowserTokenNotice />}
                         {!repo && <p className="text-xs rs-muted mt-2">Showing demo data until you pick a repository.</p>}
                     </div>
                     {specific.length > 0 && (

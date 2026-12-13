@@ -3,7 +3,7 @@ import { useRouter } from "next/router"
 import type { NextPage } from "next"
 import { useEffect, useState } from "react"
 import { SiteLayout } from "../../components/site/Layout"
-import { WidgetPreview, RepoForm, CopyButton } from "../../components/site/Widgets"
+import { WidgetPreview, RepoForm, BrowserTokenNotice, CopyButton } from "../../components/site/Widgets"
 import { WIDGETS, buildSnippets, normalizeRepo } from "../../helpers/reposuite"
 
 const THEMES = ["light", "dark", "auto"]
@@ -46,6 +46,7 @@ const Gallery: NextPage = () => {
                 </p>
                 <div className="grid lg:grid-cols-[1fr_auto] gap-6 items-start mt-8">
                     <RepoForm initial={repo ?? ""} buttonLabel="Render" onSubmit={(r) => update({ repo: r })} />
+                    {repo && <BrowserTokenNotice />}
                     <div className="flex items-center gap-2 lg:pt-1">
                         <span className="text-sm rs-muted mr-1">Theme</span>
                         {THEMES.map((t) => (

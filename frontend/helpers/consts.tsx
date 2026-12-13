@@ -15,4 +15,4 @@ export const API_URL = process.env.NEXT_PUBLIC_API_BASE ?? ""
 /** Public URL of the website (used for metadata and embed links). */
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? ""
 
-export const REPO_URL = "https://github.com/N6KV/star-history"
+export const REPO_URL = "https://github.com/N6KV/reposuite"

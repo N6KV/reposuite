@@ -5,7 +5,7 @@
 **Beautiful, data-driven, xkcd-style SVG widgets for your GitHub README.**<br/>
 Star history, contributors, releases, issue pulse, project health and more – one URL per widget, one consistent hand-drawn style.
 
-[Widgets](#-the-widgets) · [Quick start](#-quick-start) · [Parameters](#%EF%B8%8F-parameters) · [API](#-api-reference) · [Self-hosting](#-self-hosting) · [Architecture](#%EF%B8%8F-architecture)
+[Widgets](#-the-widgets) · [Quick start](#-quick-start) · [Integration](#-integration) · [Parameters](#%EF%B8%8F-parameters) · [API](#-api-reference) · [Self-hosting](#-self-hosting) · [Architecture](#%EF%B8%8F-architecture)
 
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-dd4528?style=flat-square" />
 <img alt="11 widgets" src="https://img.shields.io/badge/widgets-11-28a3dd?style=flat-square" />
@@ -200,6 +200,19 @@ Grades: **A** ≥ 85 · **B** ≥ 70 · **C** ≥ 55 · **D** ≥ 40 · **E** be
 [![Star History for owner/repo](https://your-host/api/stars/owner/repo.svg?theme=auto)](https://your-host/widgets/stars?repo=owner/repo)
 ```
 
+## 🔌 Integration
+
+Every widget is a plain image URL, so it works anywhere an image works: repository READMEs, profile READMEs, GitHub Pages, docs
+sites, blogs and wikis. The examples use `https://your-host` – replace it with your RepoSuite instance (see [Self-hosting](#-self-hosting)).
+
+### Repository README
+
+Wrap the image in a link to the configurator, so readers can click through and build their own:
+
+```md
+[![Star History for owner/repo](https://your-host/api/stars/owner/repo.svg?theme=auto)](https://your-host/widgets/stars?repo=owner/repo)
+```
+
 ### Follow GitHub's light/dark setting
 
 `theme=auto` follows the reader's *system* colour scheme. To follow the theme selected *on GitHub*, use `<picture>` (the configurator
@@ -213,14 +226,76 @@ generates this under **Light + dark**):
 </picture>
 ```
 
-### Two cards side by side
+### Layouts
+
+GitHub Markdown has no grid, but inline images and `width` go a long way:
 
 ```html
+<!-- two cards side by side -->
 <p>
   <img src="https://your-host/api/repo/owner/repo.svg?width=420" width="49%" />
   <img src="https://your-host/api/languages/owner/repo.svg?width=420" width="49%" />
 </p>
+
+<!-- one centred card -->
+<p align="center">
+  <img src="https://your-host/api/commits/owner/repo.svg?width=800" width="800" />
+</p>
 ```
+
+Render at roughly the size you display (`width=420` for half-width cards) – text stays crisp and the layout picks the right number of
+columns.
+
+### Profile README
+
+A profile README (the `username/username` repository) can showcase your projects. Mix widgets from different repositories, for
+example an overview of your two main projects:
+
+```html
+<p>
+  <img src="https://your-host/api/repo/you/project-a.svg?width=420&theme=auto" width="49%" />
+  <img src="https://your-host/api/repo/you/project-b.svg?width=420&theme=auto" width="49%" />
+</p>
+```
+
+### Websites, docs and blogs
+
+Any HTML page, static site generator (Docusaurus, MkDocs, VitePress, Hugo, Astro …) or wiki can embed the SVG directly:
+
+```html
+<img src="https://your-host/api/releases/owner/repo.svg?theme=auto&limit=5" alt="Release timeline" loading="lazy" />
+```
+
+Use `transparent` and `hide_border` to blend a widget into your own design, and `accent` / `bg` to match your brand colours.
+
+### Your own UI: raw data
+
+Every widget also has a JSON endpoint with the normalised data behind it, for dashboards or your own charts:
+
+```bash
+curl https://your-host/api/health/owner/repo.json
+```
+
+### Freshness and caching
+
+- GitHub serves README images through its image proxy (camo), which respects the `Cache-Control` header RepoSuite sends.
+  `cache_seconds` (1800–86400, default 14400) controls how often a widget refreshes.
+- To force an immediate refresh after changing a widget, change its URL, e.g. append `&v=2`.
+
+### Pin a snapshot instead of a live image
+
+If you would rather not depend on a running server, download the SVG and commit it. The file is self-contained (font and avatars are
+embedded), so it renders anywhere:
+
+```bash
+curl -o assets/stars.svg "https://your-host/api/stars/owner/repo.svg?theme=auto"
+```
+
+```md
+![Star History](assets/stars.svg)
+```
+
+Re-run the command (by hand or in a scheduled CI job) whenever you want fresh numbers.
 
 ## 🎛️ Parameters
 
@@ -290,7 +365,7 @@ GET /svg?repos=a/b,c/d                  legacy Star History multi-repo chart (ke
 ### Docker (API + website in one container)
 
 ```bash
-git clone https://github.com/N6KV/star-history reposuite && cd reposuite
+git clone https://github.com/N6KV/reposuite && cd reposuite
 docker build -t reposuite -f backend/Dockerfile .
 docker run -p 8080:8080 -e GITHUB_TOKEN=ghp_yourtoken reposuite
 # or: GITHUB_TOKEN=ghp_yourtoken docker compose up -d

@@ -187,7 +187,7 @@ GET /healthz                            # cache statistics and token budgets`}</
 
                 <h2 id="self-hosting">Self-hosting</h2>
                 <p>One container serves both the API and this website.</p>
-                <Code>{`git clone https://github.com/N6KV/star-history reposuite && cd reposuite
+                <Code>{`git clone https://github.com/N6KV/reposuite && cd reposuite
 docker build -t reposuite -f backend/Dockerfile .
 docker run -p 8080:8080 -e GITHUB_TOKEN=ghp_yourtoken reposuite`}</Code>
                 <div className="overflow-x-auto mt-4">

@@ -12,23 +12,30 @@ const Gallery: NextPage = () => {
     const router = useRouter()
     const [repo, setRepo] = useState<string | null>(null)
     const [theme, setTheme] = useState("light")
+    const [transparent, setTransparent] = useState(false)
 
     useEffect(() => {
         if (!router.isReady) return
         setRepo(typeof router.query.repo === "string" ? normalizeRepo(router.query.repo) : null)
         if (typeof router.query.theme === "string" && THEMES.includes(router.query.theme)) setTheme(router.query.theme)
-    }, [router.isReady, router.query.repo, router.query.theme])
+        setTransparent(router.query.transparent === "1")
+    }, [router.isReady, router.query.repo, router.query.theme, router.query.transparent])
 
-    const update = (next: { repo?: string | null; theme?: string }) => {
+    const update = (next: { repo?: string | null; theme?: string; transparent?: boolean }) => {
         const query: Record<string, string> = {}
         const r = next.repo !== undefined ? next.repo : repo
         const t = next.theme ?? theme
+        const tr = next.transparent ?? transparent
         if (r) query.repo = r
         if (t !== "light") query.theme = t
+        if (tr) query.transparent = "1"
         router.replace({ pathname: "/widgets", query }, undefined, { shallow: true })
     }
 
-    const values: Record<string, string> = theme === "light" ? {} : { theme }
+    const values: Record<string, string> = {
+        ...(theme === "light" ? {} : { theme }),
+        ...(transparent ? { transparent: "true" } : {}),
+    }
 
     return (
         <SiteLayout title="Widget gallery" description="All RepoSuite widgets with live previews for any public GitHub repository.">
@@ -46,6 +53,9 @@ const Gallery: NextPage = () => {
                                 {t}
                             </button>
                         ))}
+                        <button className="rs-chip ml-2" data-active={transparent} onClick={() => update({ transparent: !transparent })} title="No background fill, blends into the page">
+                            transparent
+                        </button>
                     </div>
                 </div>
                 {repo && (

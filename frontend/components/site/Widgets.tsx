@@ -239,7 +239,14 @@ const TABS = [
 
 export const SnippetPanel = ({ widget, repo, values }: { widget: WidgetDefinition; repo: string; values: ParamValues }) => {
     const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("markdown")
-    const snippets = useMemo(() => buildSnippets(widget, repo, values), [widget, repo, values])
+    // Snippets contain absolute URLs built from window.location, which doesn't exist in the
+    // static export. Build them after mount so the first client render matches the HTML.
+    const [mounted, setMounted] = useState(false)
+    useEffect(() => setMounted(true), [])
+    const snippets = useMemo(
+        () => (mounted ? buildSnippets(widget, repo, values) : { markdown: "", themed: "", html: "", url: "" }),
+        [mounted, widget, repo, values]
+    )
     const help: Record<string, string> = {
         markdown: "Paste into your README.md. The image links back to this configurator.",
         themed: "Uses <picture> so GitHub shows the light or dark variant matching the reader's theme.",

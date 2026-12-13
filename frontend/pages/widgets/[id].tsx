@@ -25,6 +25,15 @@ const Configurator: NextPage<Props> = ({ id }) => {
     const router = useRouter()
     const [repo, setRepo] = useState<string | null>(null)
     const [values, setValues] = useState<ParamValues>({})
+    const [systemDark, setSystemDark] = useState(false)
+
+    useEffect(() => {
+        const mq = window.matchMedia("(prefers-color-scheme: dark)")
+        const sync = () => setSystemDark(mq.matches)
+        sync()
+        mq.addEventListener("change", sync)
+        return () => mq.removeEventListener("change", sync)
+    }, [])
     const debounced = useDebounced(values, 350)
 
     // Hydrate state from the URL (shareable configurations).
@@ -106,14 +115,10 @@ const Configurator: NextPage<Props> = ({ id }) => {
                 </aside>
 
                 <div className="flex flex-col gap-6 min-w-0">
+                    {/* Preview on GitHub's own page colours, so transparent widgets look as they will in a README. */}
                     <div
-                        className="rounded-lg p-4 md:p-8 flex justify-center"
-                        style={{
-                            background:
-                                values.theme === "dark"
-                                    ? "#0d1117"
-                                    : "repeating-linear-gradient(45deg, rgb(var(--paper-2)), rgb(var(--paper-2)) 10px, rgb(var(--paper)) 10px, rgb(var(--paper)) 20px)",
-                        }}
+                        className="rounded-lg p-4 md:p-8 flex justify-center border border-line"
+                        style={{ background: (values.theme === "auto" ? (systemDark ? "dark" : "light") : values.theme) === "dark" ? "#0d1117" : "#ffffff" }}
                     >
                         <div style={{ width: "100%", maxWidth: Number(previewValues.width ?? widget.defaultWidth) }}>
                             <WidgetPreview widget={widget} repo={repo} values={previewValues} />

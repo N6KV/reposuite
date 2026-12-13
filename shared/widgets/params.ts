@@ -23,11 +23,11 @@ export type ParsedParams = Record<string, string | number | boolean | undefined>
 
 export const COMMON_PARAMS: ParamSpec[] = [
     { key: "theme", type: "enum", label: "Theme", description: "Colour theme. `auto` follows the viewer's light/dark preference.", default: "light", options: ["light", "dark", "auto"] },
+    { key: "transparent", type: "boolean", label: "Transparent", description: "No background fill, so the widget blends into the page like the original Star History embeds. Pair it with `theme=auto` or the light/dark `<picture>` snippet.", default: false },
+    { key: "hide_border", type: "boolean", label: "Hide border", description: "Remove the sketchy frame around the card.", default: false },
     { key: "width", type: "number", label: "Width", description: "Widget width in pixels. Layouts adapt to the width.", default: undefined, min: 320, max: 1200, step: 10 },
     { key: "title", type: "string", label: "Title", description: "Override the widget title.", default: undefined },
     { key: "hide_title", type: "boolean", label: "Hide title", description: "Hide the header row (title + repository).", default: false },
-    { key: "hide_border", type: "boolean", label: "Hide border", description: "Remove the sketchy frame around the card.", default: false },
-    { key: "transparent", type: "boolean", label: "Transparent", description: "Transparent background.", default: false },
     { key: "accent", type: "color", label: "Accent", description: "Accent colour as hex without `#` (e.g. `dd4528`).", default: undefined },
     { key: "bg", type: "color", label: "Background", description: "Background colour as hex without `#`.", default: undefined },
     { key: "hide_attribution", type: "boolean", label: "Hide attribution", description: "Hide the small RepoSuite mark.", default: false },

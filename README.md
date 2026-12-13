@@ -226,6 +226,21 @@ generates this under **Light + dark**):
 </picture>
 ```
 
+### Blend into the page (transparent)
+
+Add `transparent` and the card drops its background, so it sits directly on the README like the original Star History charts. The
+theme colours match GitHub's own light (`#ffffff`) and dark (`#0d1117`) pages, so combine it with the `<picture>` snippet above:
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://your-host/api/stars/owner/repo.svg?theme=dark&transparent" />
+  <img alt="Star History" src="https://your-host/api/stars/owner/repo.svg?theme=light&transparent" />
+</picture>
+```
+
+Add `hide_border` as well for a frameless chart. The configurator previews widgets on GitHub's page colours, so what you see there is
+what your README will show.
+
 ### Layouts
 
 GitHub Markdown has no grid, but inline images and `width` go a long way:
@@ -304,11 +319,11 @@ Re-run the command (by hand or in a scheduled CI job) whenever you want fresh nu
 | Parameter | Values | Default | Description |
 |---|---|---|---|
 | `theme` | `light` \| `dark` \| `auto` | `light` | Colour theme. `auto` follows `prefers-color-scheme`. |
+| `transparent` | boolean | `false` | No background fill – blends into the page like the original Star History embeds. |
 | `width` | 320–1200 | `600` | Width in px; layouts adapt (e.g. 2-column stats below 520 px). |
 | `title` | text | widget name | Override the title. |
 | `hide_title` | boolean | `false` | Hide the header row. |
 | `hide_border` | boolean | `false` | Remove the sketchy frame. |
-| `transparent` | boolean | `false` | Transparent background. |
 | `accent` | hex (no `#`) | theme | Accent / primary series colour, e.g. `accent=28a3dd`. |
 | `bg` | hex (no `#`) | theme | Background colour. |
 | `hide_attribution` | boolean | `false` | Hide the small RepoSuite mark. |

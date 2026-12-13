@@ -1,38 +1,19 @@
-# CLAUDE.md
+# CLAUDE.md – backend
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Hono server for RepoSuite: the widget API, the legacy Star History `/svg` chart + OG card, and static hosting of the website.
 
 ## Commands
+- `pnpm dev` – watch mode on :8080 (`PORT` to change)
+- `pnpm test` – widget smoke test (`scripts/smoke.ts`)
+- `pnpm typecheck` – `tsc --noEmit` over backend + `../shared`
+- `pnpm examples [--repo owner/repo]` – regenerate README images in `../assets`
 
-### Development
-- `pnpm dev` - Start development server with hot reload using tsx
-- `pnpm build` - Build TypeScript project
+## Tokens
+`token.ts` collects tokens from `GITHUB_TOKENS`, `GITHUB_TOKEN` and the file at `ENVPATH` (default `./token.env`), validates them via `/rate_limit`, and starts unauthenticated (with a warning) if none work.
 
-### Requirements
-- Requires `token.env` file with GitHub tokens (one per line) for API access
-- For local dev: Set `ENVPATH` environment variable to token file location
-- Production: Uses `./token.env` file
+## Request flow
+1. `widgets.ts` resolves `/api/:widget/:owner/:repo.svg`, parses params via `shared/widgets/registry.ts`, checks the SVG LRU cache.
+2. `github/loaders.ts` loads normalised data through `github/client.ts` (`cached()` = TTL + stale-on-error + in-flight dedupe; `rest`, `restStats` (202 polling), `graphql`; token rotation from rate-limit headers).
+3. The shared renderer returns an SVG string. Errors become SVG cards (HTTP 200 + `X-RepoSuite-Status`).
 
-## Architecture
-
-This is a Hono backend server that generates SVG charts of GitHub repository star history.
-
-### Core Flow
-1. **Token Management** (`token.ts`): Validates and rotates GitHub API tokens from environment file
-2. **API Requests** (`../shared/common/api.tsx`): Fetches star history data from GitHub API
-3. **Caching** (`cache.ts`): LRU cache (10K repos, 1GB max, 24h TTL) for star records and logo URLs
-4. **Chart Generation** (`../shared/packages/xy-chart.tsx`): D3-based SVG chart rendering via JSDOM
-5. **SVG Optimization**: Uses SVGO to minimize bandwidth
-
-### Key Components
-- **Main Server** (`main.ts`): Single `/svg` endpoint that accepts query params (repos, type, size, theme, transparent)
-- **Data Processing** (`../shared/common/chart.tsx`): Converts API data to chart format, handles Date vs Timeline modes
-- **Utilities** (`utils.ts`): Image conversion, SVG manipulation, size calculations
-
-### Shared Code
-Chart code, API client, and types live in root `shared/` (shared with frontend). Backend imports via `../shared/` relative paths. See root CLAUDE.md for the full shared directory listing.
-
-### Chart Types
-- **Date Mode**: X-axis shows actual dates
-- **Timeline Mode**: X-axis shows relative time from repo creation
-- Supports multiple chart sizes and light/dark themes
+Star history comes from GitHub's aggregate `/stargazers/history` endpoint (30 weeks per page, sums to `stargazers_count`, works without a token). The old `/stargazers` listing answers 404 to non-collaborators since 2026 – don't use it. `loadStarWeeks` also feeds the Health widget's 30-day growth.

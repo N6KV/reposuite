@@ -1,14 +1,13 @@
 {
-    "name": "star_history",
+    "name": "reposuite-web",
     "version": "1.0.0",
-    "description": "The missing GitHub star history graph of GitHub projects",
+    "description": "RepoSuite – hand-drawn GitHub README widgets",
     "main": "index.js",
     "private": true,
     "packageManager": "pnpm@9.15.4",
     "scripts": {
-        "generate:blog": "pnpm exec tsx scripts/generateBlogJson.mts",
-        "dev": "pnpm run generate:blog && next dev",
-        "build": "pnpm run generate:blog && next build && next-sitemap",
+        "dev": "next dev",
+        "build": "next build && next-sitemap",
         "start": "pnpm dlx serve out",
         "lint": "next lint",
         "prettier": "prettier --write ."

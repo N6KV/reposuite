@@ -26,7 +26,8 @@ export function loadRepos(): RepoStore {
     }
     console.log(`Loaded ${repos.length} repos from ${REPOS_PATH}`);
   } catch (err) {
-    console.warn(`Failed to load ${REPOS_PATH}:`, err);
+    // Optional dataset produced by the gh/ pipeline (only used by the legacy landscape1 card).
+    console.info(`gh dataset not loaded (${REPOS_PATH}): ${(err as Error).message.split(",")[0]}`);
   }
 
   return {

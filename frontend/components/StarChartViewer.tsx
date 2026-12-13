@@ -13,7 +13,6 @@ import toast from "helpers/toast"
 import { ChartMode, RepoData, LegendPosition } from "@shared/types/chart"
 
 const VALID_LEGEND_POSITIONS: LegendPosition[] = ["top-left", "bottom-right"]
-import BytebaseBanner from "./SponsorView"
 import utils from "@shared/common/utils"
 import api from "@shared/common/api"
 
@@ -456,7 +455,6 @@ function StarChartViewer({ compact = false }: StarChartViewerProps) {
 
                         <EmbedMarkdownSection />
                     </div>
-                    <BytebaseBanner v-if="state.chartData" />
                 </>
             )}
         </>

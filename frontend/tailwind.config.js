@@ -11,11 +11,20 @@ module.exports = {
     theme: {
         extend: {
             fontFamily: {
-                inter: ["Inter", "sans-serif"]
+                inter: ["Inter", "sans-serif"],
+                xkcd: ["xkcd", "Comic Neue", "cursive"]
             },
             colors: {
                 dark: "RGB(54, 54, 54)",
-                light: "RGB(245, 245, 245)"
+                light: "RGB(245, 245, 245)",
+                paper: "rgb(var(--paper) / <alpha-value>)",
+                "paper-2": "rgb(var(--paper-2) / <alpha-value>)",
+                ink: "rgb(var(--ink) / <alpha-value>)",
+                muted: "rgb(var(--muted) / <alpha-value>)",
+                line: "rgb(var(--line) / <alpha-value>)",
+                accent: "rgb(var(--accent) / <alpha-value>)",
+                "accent-2": "rgb(var(--accent-2) / <alpha-value>)",
+                good: "rgb(var(--good) / <alpha-value>)"
             },
             minWidth: {
                 "600px": "600px"

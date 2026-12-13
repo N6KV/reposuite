@@ -1,0 +1,12 @@
+services:
+  reposuite:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      # One token, or several separated by commas (GITHUB_TOKENS).
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_TOKENS: ${GITHUB_TOKENS:-}
+    restart: unless-stopped

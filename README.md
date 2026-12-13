@@ -1,136 +1,434 @@
 <div align="center">
 
-🧩 [**Also available as a Chrome extension**](https://chrome.google.com/webstore/detail/star-history/iijibbcdddbhokfepbblglfgdglnccfn)
+<img src="assets/reposuite-banner.svg" alt="RepoSuite – hand-drawn GitHub README widgets" width="900" />
 
-<a href="https://www.star-history.com/star-history/star-history">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=star-history/star-history&type=rank&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=star-history/star-history&type=rank" />
-   <img alt="Star History Rank" src="https://api.star-history.com/badge?repo=star-history/star-history" />
- </picture>
-</a>
+**Beautiful, data-driven, xkcd-style SVG widgets for your GitHub README.**<br/>
+Star history, contributors, releases, issue pulse, project health and more – one URL per widget, one consistent hand-drawn style.
 
-# :sparkles: Star History :sparkles:
- 
-[**star-history.com**](https://star-history.com), **the de facto GitHub star history graph.**
+[Widgets](#-the-widgets) · [Quick start](#-quick-start) · [Parameters](#%EF%B8%8F-parameters) · [API](#-api-reference) · [Self-hosting](#-self-hosting) · [Architecture](#%EF%B8%8F-architecture)
 
-<img src="https://raw.githubusercontent.com/star-history/star-history/main/assets/nvidia-gtc-2026.webp" />
+<img alt="License MIT" src="https://img.shields.io/badge/license-MIT-dd4528?style=flat-square" />
+<img alt="11 widgets" src="https://img.shields.io/badge/widgets-11-28a3dd?style=flat-square" />
+<img alt="Themes" src="https://img.shields.io/badge/themes-light%20%7C%20dark%20%7C%20auto-4ab74e?style=flat-square" />
+<img alt="Built on Star History" src="https://img.shields.io/badge/built%20on-Star%20History-f3db52?style=flat-square" />
 
 </div>
 
 ---
 
-👇 **THIS** is a **`live`** chart. Follow [instruction](https://www.star-history.com/blog/how-to-use-github-star-history#how-to-embed-the-chart-in-your-readme) to embed yours.
+## ✨ What is RepoSuite?
 
-<a href="https://www.star-history.com/?repos=star-history%2Fstar-history&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=star-history/star-history&type=date&theme=dark&legend=top-left&sealed_token=DYeTWCAopiiE2umbQNPumg8YbPnyodS4lGzIhhCvVVvIuGqF2y_EHByyowTpVnmds-frpmYYKc_awzVeAxZ7O3gT7Mu6l8V7DlZ8BaIkBoGcWPhLwZrdWA" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=star-history/star-history&type=date&legend=top-left&sealed_token=DYeTWCAopiiE2umbQNPumg8YbPnyodS4lGzIhhCvVVvIuGqF2y_EHByyowTpVnmds-frpmYYKc_awzVeAxZ7O3gT7Mu6l8V7DlZ8BaIkBoGcWPhLwZrdWA" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=star-history/star-history&type=date&legend=top-left&sealed_token=DYeTWCAopiiE2umbQNPumg8YbPnyodS4lGzIhhCvVVvIuGqF2y_EHByyowTpVnmds-frpmYYKc_awzVeAxZ7O3gT7Mu6l8V7DlZ8BaIkBoGcWPhLwZrdWA" />
- </picture>
-</a>
+RepoSuite grew out of [Star History](https://github.com/star-history/star-history) – the de facto GitHub star history chart – and turns its
+distinctive **xkcd / sketch aesthetic** into a complete suite of README widgets. Every widget:
 
-<div align="left">
-  
-👇 **THIS** is also a **`live`** badge with global rank. Follow [instruction](https://www.star-history.com/star-history/star-history#badges) to embed yours.
+- 🖍️ **looks hand-drawn** – wobbly `xkcdify` strokes, hatched fills and the xkcd font, exactly like the original Star History charts
+- 📊 **renders real data** from the GitHub REST and GraphQL APIs
+- 🌗 **supports light, dark and `auto` themes** (both palettes in one SVG, switching with the reader's colour scheme)
+- 🔗 **is a single SVG endpoint** – `/api/{widget}/{owner}/{repo}.svg` – that works anywhere an image works
+- 🧰 **is configurable through URL parameters** – size, title, frame, colours and widget-specific options
+- ⚡ **is cached and rate-limit aware** – response caching, token rotation and stale-on-error fallbacks
 
-<p align="left">
- <a href="https://www.star-history.com/star-history/star-history">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=star-history/star-history&type=rank&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=star-history/star-history&type=rank" />
-    <img alt="Star History Rank" src="https://api.star-history.com/badge?repo=star-history/star-history" />
-  </picture>
- </a>
+The project also ships a **website** with a gallery, a live configurator that generates Markdown/HTML snippets with one-click copy, the
+original interactive Star History explorer, and full API docs.
+
+> **Note** – the examples below are snapshots of live GitHub data for [`honojs/hono`](https://github.com/honojs/hono) (December 2026),
+> regenerated with `pnpm --dir backend examples --repo honojs/hono`. Replace `https://your-host` in the
+> snippets with your deployment (see [Self-hosting](#-self-hosting)).
+
+## 🖼️ The widgets
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⭐ Star History
+Historical star growth with a 30-day summary.
+
+<img src="assets/widgets/stars.svg" alt="Star History widget" />
+
+```md
+![Star History](https://your-host/api/stars/owner/repo.svg)
+```
+</td>
+<td width="50%" valign="top">
+
+### 🧾 Repository Overview
+Stars, forks, watchers, issues, PRs, language, age, last push.
+
+<img src="assets/widgets/repo.svg" alt="Repository Overview widget" />
+
+```md
+![Repository](https://your-host/api/repo/owner/repo.svg)
+```
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 👥 Contributor Card
+Top contributors with avatars, counts and share.
+
+<img src="assets/widgets/contributors.svg" alt="Contributor Card widget" />
+
+```md
+![Contributors](https://your-host/api/contributors/owner/repo.svg?limit=8)
+```
+</td>
+<td valign="top">
+
+### 📈 Contributor Growth
+Cumulative contributors (or new per month with `mode=new`).
+
+<img src="assets/widgets/contributor-growth.svg" alt="Contributor Growth widget" />
+
+```md
+![Contributor Growth](https://your-host/api/contributor-growth/owner/repo.svg)
+```
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🟥 Contributor Activity
+A year of daily commits as a heatmap.
+
+<img src="assets/widgets/contributor-activity.svg" alt="Contributor Activity widget" />
+
+```md
+![Activity](https://your-host/api/contributor-activity/owner/repo.svg?color=green)
+```
+</td>
+<td valign="top">
+
+### 🍴 Fork History
+Fork growth in the Star History chart language.
+
+<img src="assets/widgets/forks.svg" alt="Fork History widget" />
+
+```md
+![Fork History](https://your-host/api/forks/owner/repo.svg)
+```
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 💓 Issue Pulse
+Open/closed, resolution rate, time to close, weekly activity.
+
+<img src="assets/widgets/issues.svg" alt="Issue Pulse widget" />
+
+```md
+![Issue Pulse](https://your-host/api/issues/owner/repo.svg?weeks=12)
+```
+</td>
+<td valign="top">
+
+### 🥧 Language Breakdown
+Language distribution with linguist colours.
+
+<img src="assets/widgets/languages.svg" alt="Language Breakdown widget" />
+
+```md
+![Languages](https://your-host/api/languages/owner/repo.svg?layout=donut)
+```
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🏷️ Release Timeline
+Versions, dates, cadence and a density strip.
+
+<img src="assets/widgets/releases.svg" alt="Release Timeline widget" />
+
+```md
+![Releases](https://your-host/api/releases/owner/repo.svg?limit=6)
+```
+</td>
+<td valign="top">
+
+### 🔨 Commit Activity
+Weekly or monthly commits with a trend line.
+
+<img src="assets/widgets/commits.svg" alt="Commit Activity widget" />
+
+```md
+![Commits](https://your-host/api/commits/owner/repo.svg?range=52w)
+```
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🛡️ Repository Health
+One 0–100 score from five signals.
+
+<img src="assets/widgets/health.svg" alt="Repository Health widget" />
+
+```md
+![Health](https://your-host/api/health/owner/repo.svg)
+```
+</td>
+<td valign="top">
+
+### 🧭 …and the explorer
+The original interactive **Star History Explorer** lives on at `/explore` – compare up to 20 repositories, export PNG/CSV.
+
+**Health score model** – each dimension is scored 0–100 and averaged:
+
+| Dimension | Signal |
+|---|---|
+| Maintenance | commits in 90 days, days since last push |
+| Releases | releases in 12 months, recency of the last one |
+| Issue response | median first reply, share of closed issues |
+| Contributors | recent authors, bus factor |
+| Community | stars gained in the last 30 days |
+
+Grades: **A** ≥ 85 · **B** ≥ 70 · **C** ≥ 55 · **D** ≥ 40 · **E** below.
+</td>
+</tr>
+</table>
+
+## 🚀 Quick start
+
+1. Open the website (your deployment, or `http://localhost:8080` locally) and pick a widget in the **gallery**.
+2. Type a repository – `owner/repo` or a GitHub URL – and tune theme, size and options with the live preview.
+3. Copy the generated snippet into your `README.md`:
+
+```md
+[![Star History for owner/repo](https://your-host/api/stars/owner/repo.svg?theme=auto)](https://your-host/widgets/stars?repo=owner/repo)
+```
+
+### Follow GitHub's light/dark setting
+
+`theme=auto` follows the reader's *system* colour scheme. To follow the theme selected *on GitHub*, use `<picture>` (the configurator
+generates this under **Light + dark**):
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://your-host/api/health/owner/repo.svg?theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://your-host/api/health/owner/repo.svg?theme=light" />
+  <img alt="Repository health" src="https://your-host/api/health/owner/repo.svg" />
+</picture>
+```
+
+### Two cards side by side
+
+```html
+<p>
+  <img src="https://your-host/api/repo/owner/repo.svg?width=420" width="49%" />
+  <img src="https://your-host/api/languages/owner/repo.svg?width=420" width="49%" />
 </p>
+```
 
+## 🎛️ Parameters
+
+### Common (every widget)
+
+| Parameter | Values | Default | Description |
+|---|---|---|---|
+| `theme` | `light` \| `dark` \| `auto` | `light` | Colour theme. `auto` follows `prefers-color-scheme`. |
+| `width` | 320–1200 | `600` | Width in px; layouts adapt (e.g. 2-column stats below 520 px). |
+| `title` | text | widget name | Override the title. |
+| `hide_title` | boolean | `false` | Hide the header row. |
+| `hide_border` | boolean | `false` | Remove the sketchy frame. |
+| `transparent` | boolean | `false` | Transparent background. |
+| `accent` | hex (no `#`) | theme | Accent / primary series colour, e.g. `accent=28a3dd`. |
+| `bg` | hex (no `#`) | theme | Background colour. |
+| `hide_attribution` | boolean | `false` | Hide the small RepoSuite mark. |
+| `font` | boolean | `true` | Embed the xkcd font (~70 KB). `font=false` falls back to a cursive system font. |
+| `cache_seconds` | 1800–86400 | `14400` | `Cache-Control` max-age of the response. |
+
+Booleans accept `true`, `1` or just the key (`?logscale`).
+
+### Widget-specific
+
+| Widget | Endpoint | Parameters |
+|---|---|---|
+| Star History | `/api/stars/:owner/:repo.svg` | `height` (200–900), `logscale`, `fill` |
+| Repository Overview | `/api/repo/:owner/:repo.svg` | `hide_description`, `hide_topics` |
+| Contributor Card | `/api/contributors/:owner/:repo.svg` | `limit` (1–30, 8), `layout` (`list` \| `grid`), `include_bots` |
+| Contributor Growth | `/api/contributor-growth/:owner/:repo.svg` | `height`, `mode` (`cumulative` \| `new`), `fill` |
+| Contributor Activity | `/api/contributor-activity/:owner/:repo.svg` | `weeks` (8–53, 52), `color` (`red` \| `green` \| `blue` \| `purple` \| `yellow`) |
+| Fork History | `/api/forks/:owner/:repo.svg` | `height`, `logscale`, `fill` |
+| Issue Pulse | `/api/issues/:owner/:repo.svg` | `weeks` (4–26, 12) |
+| Language Breakdown | `/api/languages/:owner/:repo.svg` | `layout` (`donut` \| `bar`), `limit` (2–12, 8) |
+| Release Timeline | `/api/releases/:owner/:repo.svg` | `limit` (1–15, 6), `prereleases` (default `true`) |
+| Commit Activity | `/api/commits/:owner/:repo.svg` | `height`, `range` (`12w` \| `26w` \| `52w` \| `12m` \| `24m` \| `36m`) |
+| Repository Health | `/api/health/:owner/:repo.svg` | – |
+
+The website's `/docs` page is generated from the same registry, so it is always in sync with the API.
+
+## 📚 API reference
+
+```text
+GET /api/{widget}/{owner}/{repo}.svg    rendered widget (image/svg+xml)
+GET /api/{widget}/{owner}/{repo}.json   normalised data behind the widget
+GET /api/widgets                        widget registry: names, descriptions, parameters
+GET /api/demo/{widget}.svg              widget rendered from demo data (no GitHub calls)
+GET /healthz                            status, cache statistics, token budgets
+GET /svg?repos=a/b,c/d                  legacy Star History multi-repo chart (kept for compatibility)
+```
+
+**Errors** are rendered as on-brand SVG cards with HTTP `200` (so README embeds never show a broken image), a 5-minute cache and an
+`X-RepoSuite-Status` header: `not_found`, `rate_limited`, `no_token`, `pending` (GitHub is still computing statistics – retry in a minute),
+`upstream`. The `.json` endpoints use real HTTP status codes.
+
+**Caching & rate limits**
+
+- GitHub responses are cached per repository: 1 h (overview), 6 h (histories, activity, issues, releases), 24 h (languages, contributor growth).
+- Rendered SVGs are cached in memory and served with `Cache-Control: public, max-age=14400, stale-while-revalidate=86400`.
+- Concurrent requests for the same data share one GitHub call; statistics endpoints that answer `202` are polled briefly.
+- Multiple tokens are rotated; REST and GraphQL budgets are tracked from `x-ratelimit-*` headers and exhausted tokens are skipped until reset.
+- When GitHub fails or all tokens are exhausted, the last good data is served (stale-on-error).
+- Star history uses GitHub's aggregate `/stargazers/history` endpoint (weekly counts, complete and exact). GitHub stopped listing individual stargazers to non-collaborators in 2026, so the original page-sampling approach no longer works.
+- Fork history samples at most 16 pages of `/forks` per repository – the same strategy the original Star History used for stars.
+
+## 🏠 Self-hosting
+
+### Docker (API + website in one container)
+
+```bash
+git clone https://github.com/N6KV/star-history reposuite && cd reposuite
+docker build -t reposuite -f backend/Dockerfile .
+docker run -p 8080:8080 -e GITHUB_TOKEN=ghp_yourtoken reposuite
+# or: GITHUB_TOKEN=ghp_yourtoken docker compose up -d
+```
+
+Open <http://localhost:8080> for the website and use `http://localhost:8080/api/...` for widgets. Put it behind any reverse proxy or
+CDN – responses carry long-lived `Cache-Control` headers.
+
+### Local development
+
+Requires Node 20+ and [pnpm](https://pnpm.io).
+
+```bash
+pnpm install                                  # shared dependencies
+pnpm --dir backend install
+pnpm --dir frontend install
+
+GITHUB_TOKEN=ghp_yourtoken pnpm --dir backend dev   # API on :8080 (watch mode)
+pnpm --dir frontend dev                             # website on :3000, talks to :8080
+
+pnpm --dir backend test        # renders every widget × theme × width and validates the SVG
+pnpm --dir backend typecheck   # TypeScript checks for the API and shared code
+pnpm --dir backend examples    # regenerate the README images in assets/ (demo data)
+pnpm --dir frontend build      # static export to frontend/out (served by the API)
+```
+
+### Configuration
+
+| Variable | Description |
+|---|---|
+| `GITHUB_TOKEN` | A GitHub token. Public read access is enough (classic without scopes, or fine-grained with public repositories). |
+| `GITHUB_TOKENS` | Several tokens separated by commas – rotated automatically for higher throughput. |
+| `ENVPATH` | Path to a token file with one token per line (default `./token.env`, see `backend/token.env.example`). |
+| `PORT` | HTTP port (default `8080`). |
+| `STATIC_DIR` | Directory of the exported website (default `../frontend/out`). |
+| `NEXT_PUBLIC_API_BASE` | Build time: API origin for the website when it is hosted separately (e.g. on a static host). |
+| `NEXT_PUBLIC_SITE_URL` | Build time: public site URL for the sitemap. |
+
+Without a token RepoSuite still starts, but GitHub allows only 60 unauthenticated requests per hour, and star history plus the
+GraphQL-based widgets (overview, issues, languages, releases, health, monthly commits) need authentication.
+
+## 🏗️ Architecture
+
+```text
+reposuite/
+├── shared/                     code shared by API and website
+│   ├── widgets/
+│   │   ├── core/               design system: tokens, canvas, sketch filters, icons, charts
+│   │   │   ├── theme.ts        light/dark palettes → CSS variables (theme=auto)
+│   │   │   ├── canvas.ts       root <svg>, xkcd font, xkcdify filters, frame, header, attribution
+│   │   │   ├── components.ts   line & bar charts, donut, ring, stats, legends, progress bars
+│   │   │   └── icons.ts        hand-drawn icon set + RepoSuite mark
+│   │   ├── renderers/          one pure renderer per widget (data → SVG string)
+│   │   ├── registry.ts         widget metadata, URL parameters, renderer wiring
+│   │   ├── params.ts           parameter schema, parsing, validation, cache keys
+│   │   ├── health-score.ts     repository health model
+│   │   ├── samples.ts          deterministic demo data
+│   │   └── types.ts            data contracts between loaders and renderers
+│   ├── common/api.tsx          Star History GitHub client (weekly star history)
+│   └── packages/               original D3 Star History chart (explorer + legacy /svg)
+├── backend/                    Hono API server
+│   ├── main.ts                 server, legacy /svg + OG card, mounts /api and the website
+│   ├── widgets.ts              /api/{widget}/{owner}/{repo}.svg|json, SVG cache, error cards
+│   ├── github/client.ts        REST/GraphQL client: token rotation, rate limits, cache, 202 polling
+│   ├── github/loaders.ts       per-widget GitHub data loaders
+│   ├── token.ts                token discovery & validation
+│   └── scripts/                smoke test, README example generator
+├── frontend/                   Next.js static website
+│   ├── pages/                  landing, /widgets, /widgets/[id], /docs, /explore
+│   └── components/site/        layout, previews, configurator controls, snippet panel
+└── assets/                     README banner and example widgets
+```
+
+```text
+README <img> ──▶ /api/stars/owner/repo.svg
+                     │
+          parse + validate params (registry)
+                     │
+        SVG cache ──hit──▶ 200 image/svg+xml
+                     │ miss
+        loader ──▶ GitHub client ──▶ response cache ──▶ GitHub REST / GraphQL
+                     │                (stale-on-error, token rotation)
+        renderer (shared, pure) ──▶ Canvas + components ──▶ SVG string
+```
+
+**Design decisions**
+
+- **Pure string renderers.** Widgets are rendered to SVG strings with d3-scale/d3-shape maths but no DOM, so the exact same code runs in
+  Node (API) and the browser (instant demo previews in the gallery) – no JSDOM, no headless browser.
+- **One canvas, one style.** Every widget renders into the shared `Canvas`, which owns the frame, header, typography, filters, theme
+  variables and attribution. Widgets only lay out their body, which keeps the suite visually consistent.
+- **Themes as CSS variables.** Colours are tokens (`--rs-ink`, `--rs-s0…9`, `--rs-h0…4`) scoped to each SVG's unique class, so
+  `theme=auto` is a media query rather than two images, and several widgets can be inlined on one page.
+- **Self-contained SVGs.** Fonts and avatars are embedded as data URIs because GitHub's image proxy (and `<img>` in general) blocks
+  external resources inside SVGs.
+- **Registry-driven.** Endpoints, parameter validation, cache keys, the configurator controls and the docs are all generated from
+  `shared/widgets/registry.ts`. Adding a widget means adding a renderer, a loader and a registry entry.
+
+### Adding a widget
+
+1. Define its data contract in `shared/widgets/types.ts` and demo data in `samples.ts`.
+2. Write a renderer in `shared/widgets/renderers/` using `Canvas` and `core/components`.
+3. Register it in `shared/widgets/registry.ts` (name, icon, params, renderer, sample).
+4. Add a loader to `LOADERS` in `backend/github/loaders.ts`.
+5. Run `pnpm --dir backend test` – the gallery, configurator and docs pick it up automatically.
+
+## 🧱 Tech stack
+
+| Layer | Technology |
+|---|---|
+| Rendering | TypeScript, d3-scale, d3-shape, hand-written SVG, xkcd font |
+| API | Hono, @hono/node-server, lru-cache, GitHub REST + GraphQL |
+| Website | Next.js 14 (static export), React 18, Tailwind CSS, Font Awesome |
+| Explorer | The original Star History D3 chart (d3-selection, d3-axis) |
+| Tooling | pnpm, tsx, TypeScript, JSDOM (SVG validation), Docker |
+
+## 🤝 Contributing
+
+Contributions are welcome – new widgets, options, themes and fixes alike.
+
+1. Fork and create a branch: `git checkout -b feat/my-widget`.
+2. Keep the visual language: use `Canvas`, the `V` colour tokens, `TYPE` sizes and the sketch filters instead of raw colours or
+   straight borders (see `CLAUDE.md` for the style guide).
+3. Run `pnpm --dir backend test` and `pnpm --dir backend typecheck`, and build the website with `pnpm --dir frontend build`.
+4. If you change visuals, regenerate the README examples with `pnpm --dir backend examples`.
+5. Open a pull request describing the change, ideally with a screenshot.
+
+## 📄 License & attribution
+
+RepoSuite is released under the [MIT License](LICENSE).
+
+It is built on [**Star History**](https://github.com/star-history/star-history) (MIT) by [Bytebase](https://bytebase.com) and
+[@tim_qian](https://x.com/tim_qian) – the chart style and the interactive explorer come from that project.
+The xkcd font is from [ipython/xkcd-font](https://github.com/ipython/xkcd-font) (CC BY-NC 3.0). RepoSuite is not affiliated with
+GitHub or xkcd.
+
+<div align="center">
+<br/>
+<img src="assets/widgets/health.svg" alt="" width="420" /><br/>
+<sub>Made with wobbly lines.</sub>
 </div>
-
-## 🎁 Sponsors
-
-### Bytebase
-
-[Bytebase](https://bytebase.com?source=star-history) is an open source, web-based database schema change and version control tool for teams. Supporting MySQL, PostgreSQL, Oracle, MongoDB, Redis, Snowflake, ClickHouse, TiDB, Google Spanner.
-
-<a href="https://bytebase.com?source=star-history"><img src="https://raw.githubusercontent.com/star-history/star-history/main/frontend/public/assets/ft/bytebase/landing.webp" /></a>
-
-### Dify
-
-[Dify](https://dify.ai/?utm_source=star-history) is an open source LLMOps platform that helps developers build AI applications more simply and quickly. Its core idea is to define various aspects of AI applications, including Prompts, Contexts, and Plugins, through declarative YAML files.
-
-<a href="https://dify.ai/?utm_source=star-history"><img src="https://raw.githubusercontent.com/star-history/star-history/main/frontend/public/assets/ft/dify/landing.webp" /></a>
-
-### SerpApi
-
-[SerpApi](https://serpapi.com/?utm_source=starhistory) scrapes search engine results easily using a simple API, including Google, Google Maps, Amazon, and more
-
-<a href="https://serpapi.com/?utm_source=starhistory"><img src="https://raw.githubusercontent.com/star-history/star-history/main/frontend/public/assets/ft/serpapi/landing.webp" /></a>
-
-### pgplex
-
-[pgplex](https://www.pgplex.com/?utm_source=starhistory) is the Postgres toolchain for humans and agents
-
-<a href="https://www.pgplex.com/?utm_source=starhistory"><img src="https://raw.githubusercontent.com/star-history/star-history/main/frontend/public/assets/ft/pgplex/landing.webp" /></a>
-
-## ✨ Features
-
-- **Unique** **`sketch xkcd`** feeling **chart**;
-- **One-click** generation of **high-quality** image for chart;
-- Support **multiple chart view** mode **`based on date or timeline`**;
-- **Embed** the **real-time chart** into **`GitHub readme or other websites`** **(like the one we embed here on the top)**
-- And **various** useful **functions**:
-  - toggle **repo visibility**;
-  - **shortcut** to input repo;
-  - **share** on **`Twitter`** **quickly**;
-  - **support** input **multiple repos**;
-  - ...waiting **for you** to **find out!**
-
-## 🌠 Screenshots
-
-<a href="https://star-history.com"><img width="800px" src="https://user-images.githubusercontent.com/24653555/154391264-312b448b-f851-41bf-bb8d-4c21ec6795b6.gif" />
-</a>
-
-### 🧩 [Free chrome extension](https://chrome.google.com/webstore/detail/star-history/iijibbcdddbhokfepbblglfgdglnccfn)
-
-<a href="https://chrome.google.com/webstore/detail/star-history/iijibbcdddbhokfepbblglfgdglnccfn"><img width="800px" src="https://user-images.githubusercontent.com/24653555/154391326-61b65d8f-3f9f-4432-b773-5988be75b0ea.png" /></a>
-
-## 🏗 Development
-
-> We do not accept external contribution.
-
-**`Star-history`** is built using a **modern tech stack**: **`Next.js`** + **`TailwindCSS`**.
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/en/download/)
-- [pnpm](https://pnpm.io/)
-
-### Homepage
-
-**Homepage** of star-history with most of useful features and blogs about open source.
-
-```shell
-cd frontend && pnpm i && pnpm dev
-```
-
-The website will be served at http://localhost:3000.
-
-### Chrome Extension
-
-**Chrome extension** supports the **basic chart viewer** as a **free** additional product.
-
-```shell
-cd frontend && pnpm build:ext
-```
-
-Load the built `./dist` folder as **unpacked project** to chrome extensions page.
-
-### API Server
-
-**API server** is an **`experimental feature`**. It's mainly used to **generate chart `SVG`** image file that can be embedded into **`GitHub readme`**.
-
-```shell
-cd backend && pnpm i && pnpm dev
-```
-
-The API server will be running on http://localhost:8080.

@@ -18,6 +18,9 @@ import { getNextToken, markTokenExhausted, initTokenFromEnv } from "./token.js";
 import { CHART_SIZES, MAX_REQUEST_AMOUNT, MAX_REPOS_PER_REQUEST } from "./const.js";
 import { initOgAssets, renderOgCard } from "./og-card.js";
 import { loadRepos } from "../shared/common/repo-data.js";
+import { createWidgetRoutes, widgetCacheStats } from "./widgets.js";
+import { cacheStats as githubCacheStats, rateLimitSnapshot } from "./github/client.js";
+import { staticSite } from "./static.js";
 
 const SVG_HEADERS = {
   "Content-Type": "image/svg+xml;charset=utf-8",
@@ -51,9 +54,13 @@ const startServer = async () => {
     return c.json({
       status: "OK",
       commit: process.env.GIT_COMMIT || "unknown",
-      cache: getAllCacheStats(),
+      cache: { ...getAllCacheStats(), widgets: widgetCacheStats(), github: githubCacheStats() },
+      tokens: rateLimitSnapshot(),
     }, 200);
   });
+
+  // RepoSuite widget API: /api/:widget/:owner/:repo.svg
+  app.route("/api", createWidgetRoutes());
 
   // Normalize /svg query params for CDN cache efficiency.
   // Redirects to the canonical URL so Cloudflare caches one entry per unique chart.
@@ -277,18 +284,20 @@ const startServer = async () => {
     return c.body(optimized, 200, SVG_HEADERS);
   });
 
-  const banner = `
-     _______.___________.    ___      .______          __    __   __       _______.___________.  ______   .______     ____    ____
-    /       |           |   /   \\     |   _  \\        |  |  |  | |  |     /       |           | /  __  \\  |   _  \\    \\   \\  /   /
-   |   (----\`---|  |----\`  /  ^  \\    |  |_)  |       |  |__|  | |  |    |   (----\`---|  |----\`|  |  |  | |  |_)  |    \\   \\/   /
-    \\   \\       |  |      /  /_\\  \\   |      /        |   __   | |  |     \\   \\       |  |     |  |  |  | |      /      \\_    _/
-.----)   |      |  |     /  _____  \\  |  |\\  \\----.   |  |  |  | |  | .----)   |      |  |     |  \`--'  | |  |\\  \\----.   |  |
-|_______/       |__|    /__/     \\__\\ | _| \`._____|   |__|  |__| |__| |_______/       |__|      \\______/  | _| \`._____|   |__|
-`;
-  serve({ fetch: app.fetch, port: 8080 }, () => {
-    console.log(banner);
+  // The static website (frontend/out) is served from the same origin when present.
+  app.get("*", staticSite());
+
+  const port = Number(process.env.PORT) || 8080;
+  serve({ fetch: app.fetch, port }, () => {
+    console.log(`
+   ___                 ___       _ _
+  | _ \\___ _ __  ___  / __|_  _(_) |_ ___
+  |   / -_) '_ \\/ _ \\ \\__ \\ || | |  _/ -_)
+  |_|_\\___| .__/\\___/ |___/\\_,_|_|\\__\\___|
+          |_|   GitHub README widgets, hand-drawn.
+`);
     console.log(`  commit: ${process.env.GIT_COMMIT || "unknown"}\n`);
-    logger.info("server running on port 8080");
+    logger.info(`server running on http://localhost:${port}`);
   });
 };
 

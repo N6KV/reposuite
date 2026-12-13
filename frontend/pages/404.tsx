@@ -1,70 +1,44 @@
-import { useRouter } from "next/router"
 import Link from "next/link"
-import type { GetStaticProps, NextPage } from "next"
-import { formatNumber } from "../helpers/format"
-import { loadRepos } from "@shared/common/repo-data"
-import PageShell from "../components/PageShell"
+import { useRouter } from "next/router"
+import type { NextPage } from "next"
+import { SiteLayout } from "../components/site/Layout"
 
-interface NotFoundProps {
-    minStars: number
-}
-
-const NotFound: NextPage<NotFoundProps> = ({ minStars }) => {
+const NotFound: NextPage = () => {
     const router = useRouter()
-    const pathname = router.asPath.split("?")[0].split("#")[0]
-    const segments = pathname.split("/").filter(Boolean)
-
-    // Detect owner/repo pattern
-    const isRepoPath = segments.length === 2 && !segments[0].startsWith("_") && segments[0] !== "blog"
-    const isBlogPath = segments.length === 2 && segments[0] === "blog"
-
-    if (isRepoPath) {
-        const repoName = segments.join("/")
-        return (
-            <PageShell>
-                <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden">
-                    <div className="px-5 py-16 text-center">
-                        <p className="text-4xl mb-3" role="img" aria-label="Telescope">🔭</p>
-                        <h1 className="text-lg font-semibold text-neutral-800">
-                            <span className="font-mono">{repoName}</span> not found
-                        </h1>
-                        <p className="text-sm text-neutral-500 mt-2">
-                            We only track repositories with over {formatNumber(minStars)} stars. Try another repository above.
-                        </p>
-                    </div>
-                </div>
-            </PageShell>
-        )
-    }
-
-    if (isBlogPath) {
-        return (
-            <div className="relative w-full min-h-screen flex flex-col justify-center items-center">
-                <p className="text-center leading-8 text-lg text-dark font-medium">Oops! Article not found.</p>
-                <p className="text-center mt-2">
-                    <Link href="/blog" className="link-action">
-                        Back to blog list
-                    </Link>
-                </p>
-            </div>
-        )
-    }
+    const segments = router.asPath.split(/[?#]/)[0].split("/").filter(Boolean)
+    const maybeRepo = segments.length === 2 && !segments[0].startsWith("_") ? segments.join("/") : null
 
     return (
-        <div className="relative w-full min-h-screen flex flex-col justify-center items-center">
-            <p className="text-lg font-medium">404, Not Found.</p>
-            <p className="text-sm text-neutral-500 mt-2">
-                <Link href="/" className="link-action">
-                    Go to star-history.com
-                </Link>
-            </p>
-        </div>
+        <SiteLayout title="Not found">
+            <div className="py-24 flex flex-col items-center text-center">
+                <svg width="160" height="110" viewBox="0 0 160 110" aria-hidden="true" style={{ filter: "url(#rs-sketch)" }}>
+                    <path d="M10 95 L40 60 L65 75 L95 30 L120 50" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                    <path d="M120 50 L150 100" fill="none" stroke="rgb(var(--accent))" strokeWidth="3" strokeDasharray="6 6" strokeLinecap="round" />
+                    <circle cx="150" cy="100" r="5" fill="rgb(var(--accent))" />
+                </svg>
+                <h1 className="font-xkcd text-5xl mt-6">404 – the chart fell off a cliff</h1>
+                {maybeRepo ? (
+                    <p className="rs-muted mt-3">
+                        Looking for <span className="font-mono">{maybeRepo}</span>?{" "}
+                        <Link className="underline hover:text-accent" href={`/widgets?repo=${maybeRepo}`}>
+                            Render its widgets
+                        </Link>
+                        .
+                    </p>
+                ) : (
+                    <p className="rs-muted mt-3">This page doesn&apos;t exist (yet).</p>
+                )}
+                <div className="flex gap-4 mt-8">
+                    <Link href="/" className="sketch-btn-primary">
+                        Home
+                    </Link>
+                    <Link href="/widgets" className="sketch-btn">
+                        Widget gallery
+                    </Link>
+                </div>
+            </div>
+        </SiteLayout>
     )
-}
-
-export const getStaticProps: GetStaticProps<NotFoundProps> = async () => {
-    const { min_stars: minStars } = loadRepos()
-    return { props: { minStars } }
 }
 
 export default NotFound

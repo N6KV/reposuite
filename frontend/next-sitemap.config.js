@@ -1,5 +1,5 @@
 module.exports = {
-    siteUrl: 'https://www.star-history.com',
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://reposuite.example.com',
     outDir: 'out',
     generateRobotsTxt: true,
     robotsTxtOptions: {

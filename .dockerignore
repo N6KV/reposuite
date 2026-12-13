@@ -1,0 +1,7 @@
+**/node_modules
+**/.next
+frontend/out
+gh/
+.git
+plans/
+**/token.env

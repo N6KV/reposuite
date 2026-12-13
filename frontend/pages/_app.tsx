@@ -3,7 +3,6 @@ import { AppProps } from "next/app"
 import "../global.css"
 import "@fortawesome/fontawesome-free/css/all.css"
 import Head from "next/head"
-import Script from "next/script"
 import ErrorBoundary from "../components/ErrorBoundary"
 import { AppStateProvider } from "../store"
 
@@ -21,9 +20,9 @@ const MyApp = ({ Component, pageProps }: AppPropsWithLayout) => {
     return (
         <>
             <Head>
-                <link rel="icon" href="/assets/favicon.ico" />
+                <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+                <link rel="alternate icon" href="/assets/favicon.ico" />
             </Head>
-            <Script defer data-domain="star-history.com" src="https://plausible.io/js/script.js" strategy="afterInteractive" />
             <AppStateProvider>
                 <ErrorBoundary>
                     {getLayout(<Component {...pageProps} />)}

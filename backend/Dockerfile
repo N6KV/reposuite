@@ -1,33 +1,36 @@
-FROM node:20-alpine
+# RepoSuite: one image serving the widget API and the static website.
+# Build from the repository root:  docker build -t reposuite -f backend/Dockerfile .
 
-ARG GIT_COMMIT
-LABEL org.opencontainers.image.revision=${GIT_COMMIT}
-ENV GIT_COMMIT=${GIT_COMMIT}
-
-# Install pnpm
+# ---- website (Next.js static export) ----
+FROM node:20-alpine AS web
 RUN corepack enable && corepack prepare pnpm@9 --activate
-
-# Set working directory
 WORKDIR /app
-
-# Copy and install root shared dependencies
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm i
+RUN pnpm i --frozen-lockfile
+COPY frontend/package.json frontend/pnpm-lock.yaml ./frontend/
+RUN cd frontend && pnpm i --frozen-lockfile
+COPY shared/ ./shared/
+COPY frontend/ ./frontend/
+ARG NEXT_PUBLIC_SITE_URL=""
+ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} NEXT_TELEMETRY_DISABLED=1
+RUN cd frontend && pnpm build
 
-# Copy and install backend dependencies
+# ---- api ----
+FROM node:20-alpine
+ARG GIT_COMMIT
+LABEL org.opencontainers.image.revision=${GIT_COMMIT} \
+      org.opencontainers.image.title="RepoSuite"
+ENV GIT_COMMIT=${GIT_COMMIT} NODE_ENV=production PORT=8080
+RUN corepack enable && corepack prepare pnpm@9 --activate
+WORKDIR /app
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm i --frozen-lockfile --prod
 COPY backend/package.json backend/pnpm-lock.yaml ./backend/
-RUN cd backend && pnpm i
-
-# Copy source code needed for build
+RUN cd backend && pnpm i --frozen-lockfile
 COPY shared/ ./shared/
 COPY backend/ ./backend/
-
-# Copy gh data
-COPY gh/data/repos.json ./gh/data/repos.json
-
-# Expose port
+COPY --from=web /app/frontend/out ./frontend/out
 EXPOSE 8080
-
-# Start the application
 WORKDIR /app/backend
+USER node
 CMD ["./node_modules/.bin/tsx", "main.ts"]

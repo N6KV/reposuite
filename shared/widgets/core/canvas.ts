@@ -59,11 +59,14 @@ export class Canvas {
     readonly filter: string
     readonly softFilter: string
     readonly content: Box
+    /** True when the card has no background fill (the page shows through). */
+    readonly transparent: boolean
     private defs: string[] = []
     private registered = new Set<string>()
 
     constructor(private spec: CanvasSpec) {
         const { options } = spec
+        this.transparent = options.transparent
         this.width = Math.round(spec.width)
         this.height = Math.round(spec.height)
         // Deterministic id → stable output for caching, unique enough to inline many widgets on one page.

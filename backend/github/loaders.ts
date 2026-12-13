@@ -131,7 +131,11 @@ export const loadForks = (repo: string): Promise<HistoryData> =>
         pts.sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
         // Keep it monotonic (the list excludes deleted/private forks, the total does not).
         for (let i = 1; i < pts.length; i++) pts[i].count = Math.max(pts[i].count, pts[i - 1].count)
-        pts.push({ date: new Date().toISOString(), count: Math.max(total, pts[pts.length - 1]?.count ?? 0) })
+        // The fork list can be longer than forks_count (e.g. ~56k listed vs 51.9k for react).
+        // Scale the sampled curve so it ends at the official total shown in the caption.
+        const sampled = pts[pts.length - 1]?.count ?? 0
+        if (sampled > total && total > 0) for (const p of pts) p.count = Math.round((p.count * total) / sampled)
+        pts.push({ date: new Date().toISOString(), count: total })
         return { points: pts, total }
     })
 

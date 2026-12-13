@@ -332,16 +332,19 @@ Re-run the command (by hand or in a scheduled CI job) whenever you want fresh nu
 
 Booleans accept `true`, `1` or just the key (`?logscale`).
 
+`show_value` labels the end of a history line with the current total. It is off by default, like the original Star History
+charts; the caption above the chart always shows the exact number.
+
 ### Widget-specific
 
 | Widget | Endpoint | Parameters |
 |---|---|---|
-| Star History | `/api/stars/:owner/:repo.svg` | `height` (200–900), `logscale`, `fill` |
+| Star History | `/api/stars/:owner/:repo.svg` | `height` (200–900), `logscale`, `fill`, `show_value` |
 | Repository Overview | `/api/repo/:owner/:repo.svg` | `hide_description`, `hide_topics` |
 | Contributor Card | `/api/contributors/:owner/:repo.svg` | `limit` (1–30, 8), `layout` (`list` \| `grid`), `include_bots` |
-| Contributor Growth | `/api/contributor-growth/:owner/:repo.svg` | `height`, `mode` (`cumulative` \| `new`), `fill` |
+| Contributor Growth | `/api/contributor-growth/:owner/:repo.svg` | `height`, `mode` (`cumulative` \| `new`), `fill`, `show_value` |
 | Contributor Activity | `/api/contributor-activity/:owner/:repo.svg` | `weeks` (8–53, 52), `color` (`red` \| `green` \| `blue` \| `purple` \| `yellow`) |
-| Fork History | `/api/forks/:owner/:repo.svg` | `height`, `logscale`, `fill` |
+| Fork History | `/api/forks/:owner/:repo.svg` | `height`, `logscale`, `fill`, `show_value` |
 | Issue Pulse | `/api/issues/:owner/:repo.svg` | `weeks` (4–26, 12) |
 | Language Breakdown | `/api/languages/:owner/:repo.svg` | `layout` (`donut` \| `bar`), `limit` (2–12, 8) |
 | Release Timeline | `/api/releases/:owner/:repo.svg` | `limit` (1–15, 6), `prereleases` (default `true`) |

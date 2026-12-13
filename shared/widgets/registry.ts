@@ -48,6 +48,7 @@ export interface WidgetDefinition {
 const height: ParamSpec = { key: "height", type: "number", label: "Height", description: "Chart height in pixels (defaults to 60% of the width).", default: undefined, min: 200, max: 900, step: 10 }
 const logscale: ParamSpec = { key: "logscale", type: "boolean", label: "Log scale", description: "Use a logarithmic y-axis.", default: false }
 const fill: ParamSpec = { key: "fill", type: "boolean", label: "Hatched fill", description: "Fill the area under the line with a sketchy hatch.", default: false }
+const showValue: ParamSpec = { key: "show_value", type: "boolean", label: "Show value", description: "Label the end of the line with the current total (off by default, like Star History).", default: false }
 
 export const WIDGETS: WidgetDefinition[] = [
     {
@@ -57,7 +58,7 @@ export const WIDGETS: WidgetDefinition[] = [
         description: "Historical GitHub star growth, rendered in the original Star History xkcd style with a 30-day growth summary.",
         icon: "star",
         defaultWidth: 600,
-        params: [height, logscale, fill],
+        params: [height, logscale, fill, showValue],
         dataSources: ["REST /repos/{repo}/stargazers/history (weekly counts)"],
         render: renderStars,
         sample: (s) => s.stars,
@@ -104,6 +105,7 @@ export const WIDGETS: WidgetDefinition[] = [
             height,
             { key: "mode", type: "enum", label: "Mode", description: "`cumulative` growth curve or `new` contributors per month.", default: "cumulative", options: ["cumulative", "new"] },
             fill,
+            showValue,
         ],
         dataSources: ["REST /repos/{repo}/stats/contributors", "REST /repos/{repo}/contributors (count)"],
         render: renderContributorGrowth,
@@ -131,7 +133,7 @@ export const WIDGETS: WidgetDefinition[] = [
         description: "Historical fork growth using the same chart language as Star History.",
         icon: "fork",
         defaultWidth: 600,
-        params: [height, logscale, fill],
+        params: [height, logscale, fill, showValue],
         dataSources: ["REST /repos/{repo}/forks?sort=oldest (sampled pages)", "REST /repos/{repo}"],
         render: renderForks,
         sample: (s) => s.forks,

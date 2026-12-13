@@ -168,7 +168,8 @@ export const lineChart = (c: Canvas, box: Box, series: Series[], o: LineChartOpt
     const yLabelPad = o.yLabel ? 20 : 0
     const left = box.x + yLabelPad + Math.max(...labels.map((l) => textWidth(l, TYPE.label))) + 12
     const bottom = box.y + box.h - 24
-    const top = box.y + 8
+    // The end label sits above the last point, so reserve headroom for it.
+    const top = box.y + (o.annotateLast ? 30 : 8)
     const right = box.x + box.w - (o.annotateLast ? 12 : 4)
 
     yScale.range([bottom, top])
@@ -234,15 +235,18 @@ export const lineChart = (c: Canvas, box: Box, series: Series[], o: LineChartOpt
             const y = yScale(last.y)
             const label = fmt(last.y)
             const w = textWidth(label, 14)
-            const below = y < top + 26
+            // Growth curves rise towards their last point, so the space above-left of it is free.
+            // Keep a gap for the line's sketch wobble, and a background halo for anything that
+            // still crosses (e.g. a flat or falling series).
             annotations.push(
                 dot(c, x, y, 4.5, s.color),
                 text(label, {
-                    x: Math.min(x - 6, right - w / 2),
-                    y: below ? y + 22 : y - 11,
+                    x: Math.max(left + w + 4, x - 4),
+                    y: Math.max(box.y + 14, y - 14),
                     "font-size": 14,
                     "text-anchor": "end",
                     class: "b",
+                    style: c.transparent ? undefined : css({ stroke: V.bg, "stroke-width": 4, "stroke-linejoin": "round", "paint-order": "stroke" }),
                 })
             )
         })

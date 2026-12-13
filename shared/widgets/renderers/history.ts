@@ -15,6 +15,7 @@ interface HistoryRenderOptions {
     color: string
     logscale?: boolean
     fill?: boolean
+    showValue?: boolean
 }
 
 const heightFor = (o: CommonOptions) => o.height ?? Math.round(Math.max(260, Math.min(700, o.width * 0.6)))
@@ -40,7 +41,7 @@ export const renderHistory = (repo: string, data: HistoryData, o: CommonOptions,
             yLabel: h.yLabel,
             logScale: h.logscale,
             fill: h.fill,
-            annotateLast: true,
+            annotateLast: h.showValue,
         }),
     ])
 }
@@ -71,6 +72,7 @@ export const renderStars = (repo: string, data: HistoryData, o: CommonOptions, p
         color: V.s(0),
         logscale: Boolean(p.logscale),
         fill: Boolean(p.fill),
+        showValue: Boolean(p.show_value),
     })
 
 export const renderForks = (repo: string, data: HistoryData, o: CommonOptions, p: Record<string, unknown>) =>
@@ -83,6 +85,7 @@ export const renderForks = (repo: string, data: HistoryData, o: CommonOptions, p
         color: V.s(1),
         logscale: Boolean(p.logscale),
         fill: Boolean(p.fill),
+        showValue: Boolean(p.show_value),
     })
 
 export const renderContributorGrowth = (repo: string, data: ContributorGrowthData, o: CommonOptions, p: Record<string, unknown>) => {
@@ -115,7 +118,7 @@ export const renderContributorGrowth = (repo: string, data: ContributorGrowthDat
         if (points.length) points.push({ x: new Date(), y: points.length })
         chart = lineChart(c, box, [{ label: repo, color: V.s(4), points }], {
             yLabel: "Contributors",
-            annotateLast: true,
+            annotateLast: Boolean(p.show_value),
             fill: Boolean(p.fill),
         })
     }
